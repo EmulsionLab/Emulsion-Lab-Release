@@ -1,46 +1,26 @@
-# Emulsion
+# Emulsion Lab
 
 ![Emulsion Lab](images/screenshot.png)
 
-A one-time-purchase photo editor ("Photoshop but better", about $10, no subscription). Everything runs locally; photos never leave the device.
+A one-time-purchase photo editor for Windows. No subscription, no account, no cloud: everything runs on your computer and your photos never leave it.
 
-| Edition | What it is | Status |
-|---|---|---|
-| **Emulsion Lite** | Free web edition: a static folder for any web host (or one self-contained HTML file). Lab's features are shown, greyed, with a link. | Working prototype (this repo); deploy: `docs/LITE_WEB.md` |
-| **Emulsion Lab** | Desktop edition (Tauri v2, Windows first). Same editor, plus native files, projects, no size caps; RAW, GPU and local ML to come. | Phase 1 shell built. See `docs/LAB.md` |
+## Download
 
-"Prism" is the internal codename (repo and package names). "Emulsion" is the public name. Run a trademark and domain check before spending money on branding.
+**Latest: [Emulsion Lab 4.5.0](https://github.com/EmulsionLab/Emulsion-Lab-Release/releases/tag/v4.5.0)**
 
-## Quick start
+- **Emulsion Lab_4.5.0_x64-setup.exe**: the Windows installer, about **380 MB** (the on-device AI models for denoise, masks, fill, upscale, Restore, Colorize and Enhance are included, so nothing is downloaded later).
+- **Emulsion-User-Guide.pdf**: the user guide for 4.5.0.
 
-```
-npm install
-npm run dev            # live-reload dev server
-npm run build          # writes dist-web/ (upload it) and dist/emulsion-lite.html (open it in a browser)
-npm test               # engine tests, no browser needed
-npm run test:smoke     # builds, then drives the app in jsdom
-npm run test:e2e       # builds, then drives the app in real Chromium (desktop + phone viewport)
-```
+Windows 10 or 11, 64-bit. The installer installs for your Windows user only (no administrator rights needed) and fetches Microsoft WebView2 if it is missing. Updates install over the old version and keep your license, Library and settings. A license key is needed to activate; after activation Emulsion Lab works offline.
 
-## Layout
+## What's new in 4.5.0
 
-```
-src/engine/adjust.js    pure pixel engine: adjustments, curves, blur, LUTs (no DOM)
-src/engine/smart.js     XMP preset import, magic wand, object select, outlines, content-aware fill (no DOM)
-src/app/                the app as ES modules, entry main.js (module map in docs/ARCHITECTURE.md)
-src/ui/style.css        styles
-index.html              dev page (npm run dev) and build template
-scripts/build.mjs       bundles with Vite: dist-web/ and dist/emulsion-lite.html, checked for Lab code (--lab: dist-lab/)
-src-tauri/              Emulsion Lab: Tauri v2 shell (Rust), icons, installer config
-tests/                  engine tests, jsdom smoke test, helpers
-docs/                   architecture, roadmap, decisions, known issues, format notes
-CLAUDE.md               start here when working with Claude Code
-```
+- **Enhance** (Restore panel): cleans up noise and JPEG blocking, enlarges 2× or 4×, and restores faces, with live Detail and Grain.
+- **Restore** (new in 4.4.0): fading and colour casts, dust and scratch repair, and Colorize for black-and-white photos.
+- **Find dust & scratches** marks far less real detail, and marks can be clicked away before Repair.
 
-## Working with Claude Code
-
-Open this repo, run `claude`, and let it read `CLAUDE.md`. The first session should follow Phase 0 in `docs/ROADMAP.md`.
+Full notes: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-Not chosen yet (`UNLICENSED` in package.json). Third-party presets used for testing are not redistributable and are gitignored.
+See [License](License). Third-party components are covered by their own licenses, listed in the app's About screen.

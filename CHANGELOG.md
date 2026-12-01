@@ -1,5 +1,99 @@
 # Changelog
 
+## 4.5.0 "Enhance"
+
+### New
+- **Enhance, in the Restore panel** (Lab). For small, noisy or JPEG-damaged pictures, such as old phone photos or pictures saved from messages. Everything runs on the computer, with bundled models; nothing is downloaded.
+  - **Size 1× / 2× / 4×**: cleans up and enlarges. Enlarging resizes the whole document in the same undo step.
+  - **Noise & JPEG cleanup** (0-100, default 25): how much noise and JPEG blocking the model takes out. Higher looks smoother and more painted; lower keeps more of the original texture. It runs Real-ESRGAN's general model and its lighter "wdn" sibling and mixes their results. (Before release this mixed their weights, and wrongly: the lighter model's biases were never loaded, which laid a fine 4 x 4 screen-door grid over 4x results, plus haloed, posterized detail and crushed blacks. Mixing results instead leaves no grid at any setting; between 0 and 100 the model runs twice.) The shadows keep the photo's own tone: the model's large-scale brightness is matched to the original's, so its noise removal no longer crushes the blacks.
+  - **Detail** (default 30): puts the photo's own fine detail (hair, fabric, brick) back over the cleaned result. JPEG blocks and noise are kept out, and edges get no halo.
+  - **Grain** (default 10): a fine grain over everything, faces included, scaled to the output size, so the result doesn't look plastic and the faces match what is around them.
+  - **Detail and Grain update live** after an Enhance: the layers redraw a moment after you let go of the slider, as one undo step, without running the models again. After reopening a project, or after another AI tool has run (they take back the memory it keeps; on an 8 GB computer only the latest Enhance stays live), the first change runs Enhance again with the layer's own settings.
+  - **Restore faces**: finds faces (YuNet), also small ones, and restores each one (GFPGAN v1.4). Only the faces change. **Face strength** (default 80) can be changed afterwards.
+  - The results go on their own **Enhance** and **Faces** layers above the photo; the photo itself is never changed. **Enhance again** keeps the size, and **Remove enhance** deletes both layers.
+  - Progress and **Cancel** show on the stage. The memory check runs first, and each model is freed as soon as it is done. A 400 × 300 photo takes about a minute on 4 CPU cores.
+- **Click marks to remove** (Restore › Damage repair): click a red mark to take it away, or drag a box over several, before Repair. Each removal is one undo step.
+
+### Changed
+- **Find dust & scratches marks far less real detail.** It keeps dust specks and long, straight scratches, and leaves alone:
+  - curved, tapering or branching lines (hair, eyelashes);
+  - marks in busy texture or text, and short marks with several similar ones round them;
+  - lights with a glow (street lights, light trails) and wide lines;
+  - the eyes and lips of faces it finds. A scratch across a face is still marked outside them.
+  On test photos, marks on real detail fell by 81-86 % against 4.4.0.
+- **Sensitivity starts at 35** (was 50). Raise it for a very dusty scan.
+
+### Known
+- On a very small photo with busy texture (a brick wall, signs), some real specks next to the texture are left unmarked: paint them with Paint damage.
+
+## 4.4.0 "Restore"
+
+### New
+- **Restore: one panel for old photos and scans** (Lab). Add it from the **Restore** tile under the histogram. Everything is in one place: fading, colour casts, dust and scratches, and colour for black-and-white. Lite shows the tile greyed with "Included in Emulsion Lab".
+- **Fade & color cast.** A new Restore layer measures the photo under it and starts with sensible amounts, as one undo step. Each fix has its own slider:
+  - **Auto levels**: stretches each colour channel to full black and white, as each dye faded on its own.
+  - **Color cast**: takes out an overall cast, such as a faded slide's magenta or a print's green.
+  - **Yellowing / sepia**: makes yellowed paper and sepia toning neutral and keeps real colours. It is on when the picture is tinted.
+  - **Contrast**: brings back contrast around the picture's own middle tone.
+  **Measure again** reads the photo again after a change underneath. Like any adjustment layer, it can be masked or limited to part of the photo.
+- **Damage repair.**
+  - **Find dust & scratches** marks specks and thin scratches, shown red over the photo. Use **Sensitivity** and **Light specks / Dark specks**: negative and slide dust shows light, print damage dark.
+  - **Paint damage** marks tears and creases with the Brush, and **Erase marks** takes marks off real detail.
+  - **Repair** fills what is marked from the picture around it. Small specks are patch-filled. Scratches, tears and larger areas are filled by the on-device AI fill model at full resolution.
+  - The repairs go on their own **Repairs** layer, so the photo itself is never changed: hide the layer to compare, change the marks and Repair again.
+  - Progress and **Cancel** show on the stage.
+- **Colorize.** Adds colour to a black-and-white or toned photo with an on-device model (DDColor-T, bundled: nothing is downloaded).
+  - A tinted print is made neutral first, and the colour goes on the photo's own full-resolution brightness, so detail stays sharp.
+  - Colour follows the photo's own edges (no skin colour spilling onto dark hair), with no coloured fringes along the frame's edges. Very dark and very bright areas keep only a little, natural colour, and strong colours are toned down instead of turning neon.
+  - Dark browns (hair, wood) keep more of their colour; a dark blue guess stays near neutral.
+  - **Color consistency** (default 70): evens out a colour that drifts across one object, such as clothing going from peach to lavender. It stops at edges and leaves skin, lips and eyes as they are. Changing it redraws the layer in a moment, without running the model again, also after the project is saved and reopened (the prediction is saved with it, about 0.6 MB).
+  - A quick preview shows while the full result is worked out, with progress and **Cancel**. It takes about 5 s on 4 CPU cores, and 12-18 s on a small laptop.
+  - The result is a **Colorize** layer in Color blend mode, with **Strength** and **Saturation** (0-200 %). Paint its mask to keep colour off a part.
+  - The memory check runs first, and the model is freed as soon as it is done, so it never adds to AI denoise or upscale on an 8 GB computer.
+- **Search finds it**: type "dust", "sepia", "faded", "colorize" or "old photo".
+
+### Changed
+- **Remove's AI fill and Restore's repair share one MI-GAN routine.** Remove's results are unchanged.
+- **About & licences** credits DDColor (Apache 2.0) and notes that MI-GAN's weights, like its code, are under the MIT License.
+
+## 4.3.1
+
+### Changed
+- **Behaviour change: a Library HDR or panorama merge now opens in a new tab** (Lab). It used to replace the photo open in the editor, without asking. The open photo now stays as it was. At the open-photo limit, the merge dialog asks you to close a photo first.
+
+### Fixed
+- **AI tools use the GPU from the first run, and the GPU setting applies without a restart** (Lab). Two things used to happen:
+  - On a fresh start, AI denoise, masks, fill, Lens blur and upscale could run on the CPU until Emulsion Lab was restarted.
+  - Turning **Use GPU for AI tools** back on did nothing until a restart.
+  Now a GPU that isn't ready right after start-up is asked for again, a model that fails to load is retried on a fresh AI runtime, and nothing is kept as "no GPU" for the rest of the session. Changing the setting applies to the next AI run. The AI denoise panel and the AI upscale bar show what the last run used and why, for example "AI runs on: GPU · AMD Radeon RX 6800 XT" or "AI runs on: CPU: …". (About › Diagnostics › GPU for the WebView still needs a restart: it sets how the window itself starts.)
+- **Photos opened together each get their own tab** (Lab). When several photos started opening before the first had finished developing, they all went into the same tab and only the last one stayed open. Each photo now has its own tab from the moment it starts opening, shown as "Opening …" until it's ready.
+- **A photo that finishes developing goes only to its own tab** (Lab). If you clicked another tab while a photo was still developing, the result replaced the photo you were looking at. It now waits in its own tab and shows when you open that tab.
+  - Closing a tab while its photo develops discards the result and frees its camera data.
+  - A RAW panel develop that finishes after you switch tabs is applied and recorded as an undo step in its own tab, not in the one showing.
+  - A RAW's camera preview shows only over its own tab.
+  - Library edits are applied to the photo they belong to.
+- **Several Emulsion projects open as separate tabs**. Selecting or dropping several `.emulsion` files used to open only one of them, with no question. Now they're asked about like photos ("Open 2 files"), and with photos and projects mixed, projects always get their own tabs.
+- **Lightroom's lossy DNGs open** (Lab). DNGs exported from Lightroom with lossy compression, and other linear DNGs stored as JPEG tiles, used to be refused as "not supported" and offered for conversion. Emulsion now decodes them itself, on every core, and develops them like any RAW. It uses the file's own:
+  - black and white levels and linearization;
+  - colour matrix and as-shot white balance;
+  - orientation and default crop.
+- **DNGs Emulsion can't read open as their preview** (Lab). This covers JPEG XL or Deflate compression and damaged data.
+  - The full-size embedded preview opens, with the note "Opened embedded preview, not full raw data." and a **Try Adobe DNG Converter** button. The converter dialog no longer comes first.
+  - The message names the compression code, for example "Unsupported DNG compression (code 52546)", and is told apart from "Adobe DNG Converter couldn't convert this file".
+  - The Library shows these DNGs' previews again, upright: a DNG's orientation now also turns previews that carry none of their own (the Library, the stage preview, a DNG opened as its preview).
+
+### New
+- **Performance diagnostics** (Lab, off by default). Turn them on in About › Diagnostics.
+  - **Open timing**: each open is timed from the request to the first frame on screen, split into page, IPC, LibRaw and develop stages, with wall and CPU time, the threads used, and canvas readbacks.
+  - **System info**: the CPU, the GPUs and driver, and the adapter the window actually uses.
+  - **GPU mode**: force the high-performance GPU, the integrated GPU, or CPU-only rendering.
+  - **Benchmark**: opens one file N times and writes cold and warm medians and p95 to a JSON report. Also from the command line: `--perf-bench <file> --runs 5 --gpu high`.
+  - **Build check**: reports say whether a debug or a release build made them. A debug build gets a warning in About, in the report and when the benchmark finishes, because its develop stages are not comparable with a release build's.
+  - See docs/PERFORMANCE.md.
+
+### Faster
+- **Colour noise reduction is faster on processors with two threads per core** (Lab), for example 224 ms → 150 ms on a 24 MP RAW with a Ryzen 7 9800X3D. It now runs one thread per physical core and reuses its working memory. The developed pixels are unchanged, byte for byte.
+
 ## 4.3.0
 
 ### Fixed
