@@ -13,6 +13,22 @@ A one-time-purchase photo editor for Windows. No subscription, no account, no cl
 
 Windows 10 or 11, 64-bit. The installer installs for your Windows user only (no administrator rights needed) and fetches Microsoft WebView2 if it is missing. Updates install over the old version and keep your license, Library and settings. A license key is needed to activate; after activation Emulsion Lab works offline.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="images/denoise-compare.png" alt="AI denoise before and after"><br><sub><b>AI denoise</b>: clean shadows without losing detail</sub></td>
+    <td width="50%"><img src="images/before-after.png" alt="Before and after comparison"><br><sub><b>Before / After</b>: compare any edit in place</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="images/library.png" alt="Library"><br><sub><b>Library</b>: rate, label and filter thousands of photos</sub></td>
+    <td width="50%"><img src="images/subject-select.png" alt="AI subject selection"><br><sub><b>Subject selection</b>: one box, clean edges</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="images/glow.png" alt="Glow adjustment"><br><sub><b>Glow</b>: halation, diffusion and bloom looks</sub></td>
+  </tr>
+</table>
+
 ## What's new in 4.5.0
 
 - **Enhance** (Restore panel): cleans up noise and JPEG blocking, enlarges 2× or 4×, and restores faces, with live Detail and Grain.
