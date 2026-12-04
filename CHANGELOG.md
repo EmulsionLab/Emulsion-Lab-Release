@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.5.1
+
+### Fixed
+- **Denoise again after a crop and AI upscale showed the wrong part of the photo** (Lab). After AI denoise, a crop (for example to XPan 65:24), AI upscale and Denoise again, the layer showed an enlarged, still-noisy corner from the top-left of the uncropped photo. The cropped picture didn't show. Denoise again now fills the layer in line with the photo. After an AI upscale, Denoise again denoises the photo at its own scale, so the noise goes as well as it did the first time. It then runs AI upscale again with the same factor and Strength. Both steps share one progress bar and one Cancel, and make one undo step.
+- **Colorize again after a crop** (Lab) put the colour layer out of line with the photo. It now lines up with the cropped picture.
+- **Color consistency, Detail and Grain after a crop, turn or resize** (Lab) redrew from a result made for the old frame. Now they run Colorize or Enhance again on the picture as it is.
+- **Restore turned a deliberately coloured photo grey** (Lab). On a 90s studio portrait with a saturated blue backdrop and blouse, adding a Restore layer turned the backdrop grey, the blouse black and the skin pink-orange: the cast was measured as the picture's average colour, so the blue counted as a cast, and each colour channel was stretched on its own. Now:
+  - **Color cast** is measured only on near-neutral highlights (white hair, teeth, white jewellery, paper); strong colours never count. The panel says how sure the estimate is.
+  - **Pick neutral** (new, under Color cast): tap something that should be white or grey and the cast is taken from it. **Automatic** goes back to the measured cast.
+  - **Auto levels** stretches the tones as a whole. Each channel's own stretch is allowed only as far as the photo measures faded, so the colour balance can't swing on a photo that isn't faded.
+  - **Starting amounts follow how faded the photo is** (black level, contrast, saturation, and the cast's size and confidence). A photo that isn't faded starts near zero. Yellowing / sepia starts on only when most of the picture shares one tint. Double-click a slider to go back to its starting amount.
+  - Faded and yellowed prints are still corrected. Restore layers made before keep their measurements and look the same until **Measure again**.
+- **Restore on scans of faded colour prints** (Lab). On 1970s-80s prints whose cyan dye had faded (magenta-red in every tone, pink white hair and collars, red-brown shadows), a flatbed scan of the page came out barely changed:
+  - **Scanned pages.** Restore finds the print on the page (white scanner bed, the print's own white border, a slight tilt) and measures only the picture. Before, the paper white was taken for the neutral and the bed for the white point. The picture's outer 1.5 % per side is left out too, so the blurred edge where print meets paper no longer leaves dark or light bands along the sides of the result. **Crop to print** opens the Crop tool straightened, with the box on the picture, ready for Apply. It is offered when the layer is added and is always in the panel; after a crop, or on a Restore layer made before, it looks for the print again, and on a photo with no print border it opens the Crop tool to draw the box by hand.
+  - **Dye fade.** When each colour channel's black and white points lie far apart, Auto levels gives each channel its own levels, far beyond what a photo that isn't faded gets. The blue portrait still starts near zero.
+  - **Skin as a second reference.** When the photo has a face, Restore looks for it (on this computer, with the bundled face detector). On a dye-faded print the skin sets each channel's midtone. When there are few white or grey areas, or they need a strong correction, the skin is pulled into the range natural skin takes and sets the cast. Skin never counts as a neutral.
+  - Against hand-corrected versions of 16 such scans, the mean colour difference (CIEDE2000) went from 10.0 to 8.6 (the scans themselves: 9.7). On the 4 scans kept out of the tuning it went from 11.2 to 9.3.
+- Every AI tool now works on the current pixels at the current size and crop. New tests cover these chains: denoise → crop → upscale → denoise, crop → Enhance → denoise, crop → upscale → Colorize, and crop → Repair.
+
 ## 4.5.0 "Enhance"
 
 ### New

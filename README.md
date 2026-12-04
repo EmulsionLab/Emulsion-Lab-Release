@@ -8,7 +8,7 @@ A one-time-purchase photo editor for Windows. No subscription, no account, no cl
 
 **Latest: [Emulsion Lab 4.5.1](https://github.com/EmulsionLab/Emulsion-Lab-Release/releases/tag/v4.5.1)**
 
-- **Emulsion Lab_4.5.1_x64-setup.exe**: the Windows installer, about **380 MB** (the on-device AI models for denoise, masks, fill, upscale, Restore, Colorize and Enhance are included, so nothing is downloaded later).
+- **Emulsion.Lab_4.5.1_x64-setup.exe**: the Windows installer, about **380 MB** (the on-device AI models for denoise, masks, fill, upscale, Restore, Colorize and Enhance are included, so nothing is downloaded later).
 - **Emulsion-User-Guide.pdf**: the user guide. It covers 4.5.0; everything in it still applies to 4.5.1.
 
 Windows 10 or 11, 64-bit. The installer installs for your Windows user only (no administrator rights needed) and fetches Microsoft WebView2 if it is missing. Updates install over the old version and keep your license, Library and settings. A license key is needed to activate; after activation Emulsion Lab works offline.
